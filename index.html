@@ -149,7 +149,7 @@ body.asking{padding-bottom:53vh}
 @keyframes ctin{from{opacity:0;transform:translate(-50%,-10px)}}
 .cloudmini{font-size:12.5px;font-weight:700;opacity:.8;text-align:center;margin:2px 0 4px}.cloudst.warn{color:#d97706;opacity:1}
 .cloudpanel{background:#fff;color:#13233c;border-radius:12px;padding:10px 12px;border:2px solid #7cc4ff}.cloudpanel .cloudst{font-weight:700;font-size:14px;color:#1f5f99}
-body.linkmode #askFab,body.linkmode .lm-hide,body.linkmode:not(.sheet) .ls-hide{display:none!important}
+body.linkmode #askFab,body.linkmode .lm-hide,body.linkmode:not(.gsheet) .ls-hide{display:none!important}
 </style>
 </head>
 <body>
@@ -2948,7 +2948,7 @@ function sheetGate(msg){let c=$('codeCard');if(!c){($('map').querySelector('.car
    <div id="codeMsg" style="font-size:14px;color:#b3261e;margin-top:6px">${msg||''}</div>`;
   const go=async()=>{const v=$('codeIn').value.trim();if(!v)return;try{localStorage.setItem(KEY+'_code',v);}catch(e){}$('codeGo').disabled=true;$('codeMsg').style.color='#4b5d78';$('codeMsg').textContent='Checking…';await sheetStart();};
   $('codeGo').onclick=go;$('codeIn').onkeydown=e=>{if(e.key==='Enter')go();};}
-async function sheetStart(){if(!SHEET_URL)return;document.body.classList.add('sheet');
+async function sheetStart(){if(!SHEET_URL)return;document.body.classList.add('gsheet');
   if(!sheetCode()){_cl.st='none';cloudUI();sheetGate('');return;}
   _cl.st='init';cloudUI();
   try{await sheetCall({op:'head'});}
