@@ -19,7 +19,7 @@
    4) TYPED ANSWERS for number questions inside the game: no choices to click, so guessing is not possible.
    5) COACH FIRST: after a failed (or abandoned-after-a-miss) round on a step, Coach walks through one before the retry.
    6) Home screen: Today's Game on top; the weekly plan, clinics and Fix My Mistakes fold into "More training".
-   7) Dad's view: Coach's report section + three extra tabs in the Google Sheet.
+   7) Dad's view: Coach's report section + two extra tabs in the Google Sheet (Oliver Daily Game, Oliver Skill Ladder).
 
    RULES KEPT: one try per question, a miss is a miss. Nothing here ever gives a second chance on the same question.
    SAFETY: showing a screen never changes S. S is only written when he answers something, so opening the app on a
@@ -413,7 +413,7 @@ function coachHTML(){const se=seasonTot(),st=streak(),c=ladderCounts(),er=errRow
    ${low.length?`<div style="font-size:14px;margin-top:4px"><b>On the bottom rung now:</b> ${low.join(', ')}</div>`:''}
    ${er.length?`<div style="font-size:14px;margin-top:4px"><b>His most common slips:</b> ${er.slice(0,4).map(e=>`${ERRN[e[0]]} (${e[1]}×)`).join(' · ')}</div>`:''}`;}
 {const cb=$('coachBtn');if(cb){const _c=cb.onclick;cb.onclick=function(){if(_c)_c.apply(this,arguments);try{const b=$('cBody');const r=$('gdRep');if(r)r.remove();b.insertAdjacentHTML('afterbegin','<div id="gdRep" style="border-bottom:1px solid #d8e0ec;margin-bottom:8px;padding-bottom:8px">'+coachHTML()+'</div>');}catch(e){}};}}
-/* Google Sheet: relabel the game's rows in Sessions and add three tabs */
+/* Google Sheet: relabel the game's rows in Sessions and add two tabs (Daily Game, Skill Ladder + slips) */
 const GD_TABS=['Oliver Daily Game','Oliver Skill Ladder','Oliver Error Patterns'];
 const tabsOff=()=>{try{return localStorage.getItem(KEY+'_gdTabsOff')==='1';}catch(e){return false;}};
 /* safety net: if a save that carries the new tabs is ever refused, send it again without them and stop sending them from this device,
@@ -431,11 +431,13 @@ const tabsOff=()=>{try{return localStorage.getItem(KEY+'_gdTabsOff')==='1';}catc
     const cell=i=>x.inn&&x.inn[i]?x.inn[i].r+' of '+x.inn[i].n:'';
     dg.push([d,cell(0),cell(1),cell(2),ex.length?ex.reduce((a,y)=>a+y.r,0)+' of '+ex.reduce((a,y)=>a+y.n,0):'',tt.h,tt.ab,tt.ab?Math.round(100*tt.h/tt.ab)+'%':'',x.mins||0,x.done?'yes':'no',f?f.name:'',x.fixed||0,x.bb&&x.bb[1]?x.bb[0]+' of '+x.bb[1]:'',errRows(x.errs).map(e=>ERRN[e[0]]+' ×'+e[1]).join('; ')]);});
   rep.tabs.push({name:'Oliver Daily Game',rows:dg});
-  const ld=[['Skill','Rung (0-5)','Rung name','Next check','Right of his last 10','Earned in the game?']];
-  pool().map(u=>({u,s:srOf(u)})).sort((a,b)=>a.s.b-b.s.b).forEach(x=>{const h=((S.hist||{})[x.u.id]||[]).slice(-10);ld.push([x.u.name,x.s.b,LV[x.s.b].n,x.s.due<=t?'due now':x.s.due,h.length?h.reduce((a,b)=>a+b,0)+' of '+h.length:'',x.s.est?'no (estimated from old results)':'yes']);});
-  rep.tabs.push({name:'Oliver Skill Ladder',rows:ld});
-  const er=[['Slip','Times','Last seen','Last seen in']];errRows(g.errs).forEach(e=>{const l=(g.errLog||[]).filter(x=>x.t===e[0]).pop();const u=l&&unitOf(l.u);er.push([ERRN[e[0]],e[1],l?l.d:'',u?u.name:(l?l.u:'')]);});
-  rep.tabs.push({name:'Oliver Error Patterns',rows:er});}catch(e){}return rep;};}
+  const ld=[['Skill','Rung (0-5)','Rung name','Next check','His record so far','Earned in the game?']];
+  pool().map(u=>({u,s:srOf(u)})).sort((a,b)=>a.s.b-b.s.b).forEach(x=>{const rc=recOf(x.u.id);ld.push([x.u.name,x.s.b,LV[x.s.b].n,x.s.due<=t?'due now':x.s.due,rc.n?Math.round(rc.acc*rc.n)+' of '+rc.n:'',x.s.est?'no (estimated from old results)':'yes']);});
+  /* the sheet takes at most 6 tabs per save, so his slips share this tab */
+  const er=errRows(g.errs);ld.push(['','','','','','']);ld.push(['HIS MOST COMMON SLIPS','Times','Last seen','Last seen in','','']);
+  if(!er.length)ld.push(['(none recorded yet)','','','','','']);
+  er.forEach(e=>{const l=(g.errLog||[]).filter(x=>x.t===e[0]).pop();const u=l&&unitOf(l.u);ld.push([ERRN[e[0]],e[1],l?l.d:'',u?u.name:(l?l.u:''),'','']);});
+  rep.tabs.push({name:'Oliver Skill Ladder',rows:ld});}catch(e){}return rep;};}
 
 /* ---------------- "what happened" in the regular step practice too ---------------- */
 {const _rv=reveal;reveal=function(q,partial){_rv.apply(this,arguments);try{if(!P||P.mock||P.daily||!q||q._gdD||q.firstPick===undefined)return;q._gdD=1;
