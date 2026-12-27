@@ -3837,5 +3837,7 @@ async function sheetStart(){if(!SHEET_URL)return;document.body.classList.add('gs
 <!-- Nov 30: the v2 line-by-line work checker and the friendlier number boxes live in lw-checker-v2.js. It loads after the main script, and its functions replace the same-named ones above (lwCheck, lwInit, lwPrep, lwEval, lwAnswer, lwQVars, lwIsLabel, parseNum, hwParse; it also wraps hwCheck). Edit that file, not the old copies above. -->
 <script src="lw-checker-v2.js"></script>
 <script src="content-refresh.js"></script>
+<!-- Dec 27: Today's Game (daily lineup, skill ladder, "what happened" feedback, Coach first) lives in game-day.js. It loads last and wraps renderMap, renderProg, reveal, startPractice, finishPractice and sheetReport. -->
+<script src="game-day.js"></script>
 </body>
 </html>
